@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ff6b35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Atividades">
+<link rel="manifest" href="./manifest.json">
+<title>Atividades para Casa</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e17;
+    --surface: #1a1929;
+    --surface2: #242338;
+    --surface3: #2e2c47;
+    --accent: #ff6b35;
+    --accent2: #f7c59f;
+    --green: #52d9a0;
+    --yellow: #ffd166;
+    --red: #ff6b6b;
+    --blue: #82c8ff;
+    --purple: #c8a0ff;
+    --text: #fffffe;
+    --text-muted: #a7a5bc;
+    --border: rgba(255,255,255,0.07);
+    --radius: 18px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    padding-top: var(--safe-top);
+    padding-bottom: calc(var(--safe-bottom) + 80px);
+  }
+
+  /* ── Ambient glows ── */
+  .glow-1, .glow-2, .glow-3 {
+    position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+  }
+  .glow-1 {
+    top: -180px; right: -120px; width: 520px; height: 520px;
+    background: radial-gradient(circle, rgba(255,107,53,.16) 0%, transparent 68%);
+  }
+  .glow-2 {
+    bottom: -150px; left: -80px; width: 460px; height: 460px;
+    background: radial-gradient(circle, rgba(82,217,160,.10) 0%, transparent 68%);
+  }
+  .glow-3 {
+    top: 40%; left: 50%; transform: translate(-50%,-50%); width: 800px; height: 400px;
+    background: radial-gradient(ellipse, rgba(200,160,255,.05) 0%, transparent 70%);
+  }
+
+  /* ── Layout ── */
+  .wrapper {
+    position: relative; z-index: 1;
+    max-width: 680px; margin: 0 auto;
+    padding: 28px 18px 0;
+  }
+
+  /* ── Header ── */
+  header { margin-bottom: 28px; }
+
+  .header-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  }
+
+  .logo-area h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(26px, 7vw, 42px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+  }
+  .logo-area h1 em { font-style: normal; color: var(--accent); }
+  .logo-area .subtitle {
+    font-size: 13px; color: var(--text-muted); margin-top: 7px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: inline-block; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+
+  /* ── Install & Notif badges ── */
+  .header-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+
+  .icon-btn {
+    display: flex; align-items: center; gap: 7px;
+    padding: 9px 14px; border-radius: 40px;
+    border: 1px solid var(--border);
+    background: var(--surface); color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+    cursor: pointer; transition: all .2s; white-space: nowrap;
+  }
+  .icon-btn:hover { border-color: rgba(255,255,255,.2); color: var(--text); }
+  .icon-btn.active { background: rgba(255,107,53,.14); border-color: var(--accent); color: var(--accent); }
+  .icon-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+  #installBtn { display: none; }
+
+  /* ── Stats ── */
+  .stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin-top: 22px;
+  }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px;
+    position: relative; overflow: hidden;
+  }
+  .stat::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+  }
+  .stat.urgent::after { background: var(--red); }
+  .stat.pending::after { background: var(--yellow); }
+  .stat.done::after { background: var(--green); }
+  .stat-value {
+    font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; line-height: 1;
+  }
+  .stat.urgent .stat-value { color: var(--red); }
+  .stat.pending .stat-value { color: var(--yellow); }
+  .stat.done .stat-value { color: var(--green); }
+  .stat-label { font-size: 11px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex; gap: 6px; margin: 24px 0 18px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 40px; padding: 5px;
+  }
+  .tab {
+    flex: 1; padding: 8px 10px; border-radius: 40px;
+    border: none; background: none; color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all .2s; text-align: center;
+  }
+  .tab.active { background: var(--accent); color: white; font-weight: 700; }
+
+  /* ── Section heading ── */
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .section-head h2 {
+    font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted);
+  }
+  .count-badge {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 2px 10px; font-size: 12px; color: var(--text-muted);
+  }
+
+  /* ── Task cards ── */
+  .task-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .task-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 16px;
+    display: flex; gap: 13px; align-items: flex-start;
+    transition: border-color .2s, transform .15s;
+    animation: cardIn .22s ease both;
+    position: relative; overflow: hidden;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .task-card:hover { border-color: rgba(255,255,255,.14); }
+  .task-card.is-done { opacity: .45; }
+  .task-card.is-done .task-title { text-decoration: line-through; }
+  .task-card.is-urgent { border-left: 3px solid var(--red); }
+  .task-card.is-soon   { border-left: 3px solid var(--yellow); }
+
+  /* Swipe hint line */
+  .task-card::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: transparent; transition: background .2s;
+  }
+
+  .check-wrap {
+    width: 24px; height: 24px; flex-shrink: 0; margin-top: 1px;
+    border-radius: 8px; border: 2px solid rgba(255,255,255,.15);
+    background: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .18s;
+  }
+  .check-wrap:hover { border-color: var(--green); }
+  .check-wrap.checked { background: var(--green); border-color: var(--green); }
+  .check-wrap.checked::after { content: '✓'; font-size: 13px; color: #0f0e17; font-weight: 800; }
+
+  .task-body { flex: 1; min-width: 0; }
+
+  .task-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 3px; }
+  .task-title { font-weight: 500; font-size: 15px; line-height: 1.3; }
+
+  .subject-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 20px;
+    font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px;
+  }
+  .s-mat  { background: rgba(247,197,159,.13); color: var(--accent2); }
+  .s-port { background: rgba(255,107,107,.13); color: var(--red); }
+  .s-cien { background: rgba(82,217,160,.13);  color: var(--green); }
+  .s-hist { background: rgba(255,209,102,.13); color: var(--yellow); }
+  .s-geo  { background: rgba(130,200,255,.13); color: var(--blue); }
+  .s-ing  { background: rgba(200,160,255,.13); color: var(--purple); }
+  .s-outro{ background: rgba(255,255,255,.06); color: var(--text-muted); }
+
+  .task-desc { font-size: 13px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+
+  .task-footer { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+  .due-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 500;
+  }
+  .dc-past   { background: rgba(255,255,255,.05); color: var(--text-muted); }
+  .dc-urgent { background: rgba(255,107,107,.14); color: var(--red); }
+  .dc-soon   { background: rgba(255,209,102,.14); color: var(--yellow); }
+  .dc-ok     { background: rgba(82,217,160,.10);  color: var(--green); }
+
+  .btn-del {
+    margin-left: auto; background: none; border: none; cursor: pointer;
+    color: rgba(255,255,255,.18); font-size: 15px; padding: 4px;
+    border-radius: 6px; transition: color .15s; flex-shrink: 0;
+  }
+  .btn-del:hover { color: var(--red); }
+
+  /* ── Empty state ── */
+  .empty { text-align: center; padding: 52px 20px; color: var(--text-muted); }
+  .empty-icon { font-size: 52px; margin-bottom: 14px; opacity: .6; }
+  .empty p { font-size: 15px; line-height: 1.5; }
+
+  /* ── FAB ── */
+  .fab {
+    position: fixed; bottom: calc(24px + var(--safe-bottom)); right: 22px; z-index: 100;
+    width: 58px; height: 58px; border-radius: 50%;
+    background: var(--accent); border: none; color: white;
+    font-size: 26px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 28px rgba(255,107,53,.45);
+    transition: transform .18s, box-shadow .18s;
+  }
+  .fab:hover { transform: scale(1.07); box-shadow: 0 12px 36px rgba(255,107,53,.55); }
+  .fab:active { transform: scale(.95); }
+
+  /* ── Bottom sheet (add form) ── */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 200;
+    opacity: 0; pointer-events: none; transition: opacity .25s;
+    backdrop-filter: blur(4px);
+  }
+  .overlay.open { opacity: 1; pointer-events: all; }
+
+  .sheet {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 201;
+    background: var(--surface);
+    border-radius: 24px 24px 0 0;
+    padding: 0 20px calc(24px + var(--safe-bottom));
+    transform: translateY(100%); transition: transform .3s cubic-bezier(.32,0,.67,0);
+    max-height: 92dvh; overflow-y: auto;
+  }
+  .sheet.open { transform: translateY(0); transition: transform .3s cubic-bezier(.33,1,.68,1); }
+
+  .sheet-handle {
+    width: 40px; height: 4px; border-radius: 4px;
+    background: rgba(255,255,255,.15); margin: 14px auto 22px;
+  }
+
+  .sheet h2 {
+    font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800;
+    margin-bottom: 22px; letter-spacing: -.5px;
+  }
+  .sheet h2 span { color: var(--accent); }
+
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block; font-size: 11px; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: .6px; margin-bottom: 7px; font-weight: 500;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 12px;
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 15px; padding: 12px 14px; outline: none;
+    transition: border-color .2s; -webkit-appearance: none;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--accent); }
+  .form-group input[type=date]::-webkit-calendar-picker-indicator { filter: invert(1) opacity(.4); }
+  .form-group select option { background: var(--surface2); }
+  .form-group textarea { resize: none; height: 80px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .btn-submit {
+    width: 100%; padding: 15px;
+    background: var(--accent); color: white; border: none;
+    border-radius: 14px; font-family: 'Syne', sans-serif;
+    font-size: 16px; font-weight: 800; letter-spacing: .3px;
+    cursor: pointer; transition: opacity .2s, transform .1s;
+    margin-top: 4px;
+  }
+  .btn-submit:hover { opacity: .9; }
+  .btn-submit:active { transform: scale(.99); }
+
+  /* ── Alarm sheet ── */
+  .alarm-section {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; margin-bottom: 20px;
+  }
+  .alarm-section h3 {
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+    margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .alarm-section h3 .icon { font-size: 18px; }
+
+  .alarm-row { display: flex; align-items: center; gap: 10px; }
+  .alarm-row input[type=time] {
+    flex: 1; background: var(--surface3); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 15px;
+    padding: 10px 14px; outline: none;
+    -webkit-appearance: none;
+  }
+  .alarm-row input[type=time]:focus { border-color: var(--accent); }
+  .btn-alarm {
+    padding: 10px 18px; background: rgba(255,107,53,.15);
+    border: 1px solid var(--accent); border-radius: 10px;
+    color: var(--accent); font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: background .2s; white-space: nowrap;
+  }
+  .btn-alarm:hover { background: rgba(255,107,53,.25); }
+
+  .alarm-status {
+    margin-top: 10px; font-size: 12px; color: var(--text-muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .alarm-status .dot-ok  { background: var(--green); }
+  .alarm-status .dot-off { background: var(--text-muted); }
+
+  /* ── Settings tab ── */
+  .settings-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 14px;
+  }
+  .settings-card h3 {
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+    margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+  }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .toggle-label p { font-size: 14px; font-weight: 500; }
+  .toggle-label small { font-size: 12px; color: var(--text-muted); }
+
+  .toggle {
+    width: 46px; height: 26px; border-radius: 30px;
+    background: var(--surface2); border: 1px solid var(--border);
+    position: relative; cursor: pointer; transition: background .2s;
+    flex-shrink: 0;
+  }
+  .toggle::after {
+    content: ''; position: absolute;
+    top: 3px; left: 3px; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--text-muted);
+    transition: transform .2s, background .2s;
+  }
+  .toggle.on { background: rgba(82,217,160,.2); border-color: var(--green); }
+  .toggle.on::after { transform: translateX(20px); background: var(--green); }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; bottom: calc(80px + var(--safe-bottom)); left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface2); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 40px; padding: 11px 22px;
+    font-size: 14px; z-index: 999;
+    animation: toastIn .28s ease;
+    white-space: nowrap; max-width: 90vw;
+    box-shadow: 0 6px 24px rgba(0,0,0,.5);
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(-50%) translateY(12px); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+
+  /* ── Banner ── */
+  .banner {
+    position: fixed; top: calc(16px + var(--safe-top)); right: 16px; left: 16px;
+    max-width: 420px; margin: 0 auto;
+    background: var(--surface2); border: 1px solid var(--accent);
+    border-radius: 16px; padding: 14px 16px;
+    z-index: 500; animation: bannerIn .3s ease;
+    box-shadow: 0 8px 32px rgba(0,0,0,.5);
+  }
+  @keyframes bannerIn {
+    from { opacity: 0; transform: translateY(-14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .banner h4 { font-family: 'Syne', sans-serif; font-size: 14px; color: var(--accent); margin-bottom: 4px; }
+  .banner p  { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+  .banner-close {
+    position: absolute; top: 10px; right: 12px;
+    background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 16px;
+  }
+
+  /* ── Responsive ── */
+  @media(max-width: 400px) {
+    .form-row { grid-template-columns: 1fr; }
+    .stats .stat-value { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow-1"></div>
+<div class="glow-2"></div>
+<div class="glow-3"></div>
+
+<div class="wrapper">
+
+  <!-- Header -->
+  <header>
+    <div class="header-top">
+      <div class="logo-area">
+        <h1>Atividades<br><em>para Casa</em></h1>
+        <div class="subtitle">
+          <span class="dot" id="sw-dot" style="background:var(--text-muted)"></span>
+          <span id="sw-status">Iniciando…</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="notifBtn" onclick="toggleNotif()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span id="notifLabel">Ativar alertas</span>
+        </button>
+        <button class="icon-btn" id="installBtn" onclick="installApp()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Instalar app
+        </button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat urgent">
+        <div class="stat-value" id="stat-u">0</div>
+        <div class="stat-label">Urgentes</div>
+      </div>
+      <div class="stat pending">
+        <div class="stat-value" id="stat-p">0</div>
+        <div class="stat-label">Pendentes</div>
+      </div>
+      <div class="stat done">
+        <div class="stat-value" id="stat-d">0</div>
+        <div class="stat-label">Concluídas</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('all',this)">Todas</button>
+    <button class="tab" onclick="setTab('pending',this)">Pendentes</button>
+    <button class="tab" onclick="setTab('urgent',this)">⚡ Urgentes</button>
+    <button class="tab" onclick="setTab('done',this)">Feitas</button>
+    <button class="tab" onclick="setTab('settings',this)">⚙️</button>
+  </div>
+
+  <!-- Task list -->
+  <div id="task-view">
+    <div class="section-head">
+      <h2 id="list-label">Todas as atividades</h2>
+      <span class="count-badge" id="list-count">0</span>
+    </div>
+    <div class="task-list" id="task-list"></div>
+  </div>
+
+  <!-- Settings view -->
+  <div id="settings-view" style="display:none">
+
+    <div class="settings-card">
+      <h3>🔔 Notificações diárias</h3>
+
+      <div class="alarm-section">
+        <h3 style="margin-bottom:12px"><span class="icon">⏰</span> Horário do lembrete</h3>
+        <div class="alarm-row">
+          <input type="time" id="alarm-time" value="07:00">
+          <button class="btn-alarm" onclick="scheduleAlarm()">Agendar</button>
+        </div>
+        <div class="alarm-status">
+          <span class="dot" id="alarm-dot" style="width:7px;height:7px;border-radius:50%;background:var(--text-muted);display:inline-block"></span>
+          <span id="alarm-status-text">Nenhum alarme agendado</span>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <p>Notificações push</p>
+          <small>Receber alertas mesmo com o app fechado</small>
+        </div>
+        <div class="toggle" id="notif-toggle-el" onclick="toggleNotif()"></div>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <p>Banner ao abrir</p>
+          <small>Mostrar resumo ao abrir o app</small>
+        </div>
+        <div class="toggle" id="banner-toggle-el" onclick="toggleBannerPref()"></div>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <h3>📊 Dados</h3>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <p>Limpar atividades concluídas</p>
+          <small>Remove todas as tarefas marcadas como feitas</small>
+        </div>
+        <button class="btn-alarm" onclick="clearDone()" style="padding:8px 14px;font-size:12px">Limpar</button>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <p>Apagar todos os dados</p>
+          <small>Remove tudo permanentemente</small>
+        </div>
+        <button class="btn-alarm" onclick="clearAll()" style="padding:8px 14px;font-size:12px;border-color:var(--red);color:var(--red);background:rgba(255,107,107,.1)">Apagar</button>
+      </div>
+    </div>
+
+    <div class="settings-card" style="text-align:center;padding:16px">
+      <p style="font-size:12px;color:var(--text-muted)">Atividades para Casa · PWA v2.0<br>Dados salvos localmente no seu dispositivo</p>
+    </div>
+  </div>
+
+</div><!-- /wrapper -->
+
+<!-- FAB -->
+<button class="fab" onclick="openSheet()" title="Adicionar atividade">+</button>
+
+<!-- Overlay + Sheet -->
+<div class="overlay" id="overlay" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-handle"></div>
+  <h2>Nova <span>atividade</span></h2>
+
+  <div class="form-group">
+    <label>Nome da atividade</label>
+    <input type="text" id="inp-title" placeholder="Ex: Lista de exercícios cap. 3">
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>Matéria</label>
+      <select id="inp-sub">
+        <option value="mat">📐 Matemática</option>
+        <option value="port">📖 Português</option>
+        <option value="cien">🔬 Ciências</option>
+        <option value="hist">🏛️ História</option>
+        <option value="geo">🌎 Geografia</option>
+        <option value="ing">🇬🇧 Inglês</option>
+        <option value="outro">📝 Outra</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Data de entrega</label>
+      <input type="date" id="inp-date">
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>Descrição (opcional)</label>
+    <textarea id="inp-desc" placeholder="Páginas, capítulos, instruções…"></textarea>
+  </div>
+
+  <button class="btn-submit" onclick="addTask()">Adicionar atividade ✓</button>
+</div>
+
+<script>
+// ─────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────
+let tasks = JSON.parse(localStorage.getItem('apc_tasks') || '[]');
+let prefs = JSON.parse(localStorage.getItem('apc_prefs') || '{"notif":false,"banner":true,"alarmTime":null}');
+let currentTab = 'all';
+let deferredInstall = null;
+let swReg = null;
+
+const subjectNames = {
+  mat:'Matemática', port:'Português', cien:'Ciências',
+  hist:'História', geo:'Geografia', ing:'Inglês', outro:'Outra'
+};
+
+// ─────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  // Date min
+  document.getElementById('inp-date').min = new Date().toISOString().split('T')[0];
+
+  // Load alarm time saved
+  if (prefs.alarmTime) document.getElementById('alarm-time').value = prefs.alarmTime;
+
+  registerSW();
+  updateNotifUI();
+  updateAlarmUI();
+  updateToggleUIs();
+  render();
+  checkBanner();
+});
+
+// ─────────────────────────────────────────
+// SERVICE WORKER
+// ─────────────────────────────────────────
+async function registerSW() {
+  if (!('serviceWorker' in navigator)) {
+    setSWStatus(false, 'SW não suportado');
+    return;
+  }
+  try {
+    swReg = await navigator.serviceWorker.register('./sw.js');
+    setSWStatus(true, 'Offline pronto · PWA ativo');
+
+    // Tell SW to schedule alarm if we have one
+    if (prefs.alarmTime && prefs.notif) {
+      tellSW({ type: 'SCHEDULE_NOTIFICATION', tasks, alarmTime: prefs.alarmTime });
+    }
+  } catch(e) {
+    setSWStatus(false, 'Modo online');
+  }
+}
+
+function setSWStatus(ok, msg) {
+  document.getElementById('sw-dot').style.background = ok ? 'var(--green)' : 'var(--text-muted)';
+  document.getElementById('sw-status').textContent = msg;
+}
+
+function tellSW(msg) {
+  if (!swReg || !swReg.active) return;
+  swReg.active.postMessage(msg);
+}
+
+// ─────────────────────────────────────────
+// PWA INSTALL
+// ─────────────────────────────────────────
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstall = e;
+  document.getElementById('installBtn').style.display = 'flex';
+});
+
+async function installApp() {
+  if (!deferredInstall) { showToast('App já instalado ou não suportado'); return; }
+  deferredInstall.prompt();
+  const { outcome } = await deferredInstall.userChoice;
+  if (outcome === 'accepted') {
+    document.getElementById('installBtn').style.display = 'none';
+    showToast('🎉 App instalado na tela inicial!');
+  }
+  deferredInstall = null;
+}
+
+// ─────────────────────────────────────────
+// NOTIFICATIONS
+// ─────────────────────────────────────────
+async function toggleNotif() {
+  if (!('Notification' in window)) { showToast('⚠️ Navegador não suporta notificações'); return; }
+
+  if (prefs.notif) {
+    prefs.notif = false;
+    savePrefs();
+    updateNotifUI(); updateToggleUIs();
+    showToast('🔕 Notificações desativadas');
+    return;
+  }
+
+  let perm = Notification.permission;
+  if (perm === 'default') perm = await Notification.requestPermission();
+
+  if (perm === 'granted') {
+    prefs.notif = true;
+    savePrefs();
+    updateNotifUI(); updateToggleUIs();
+    showToast('🔔 Notificações ativadas!');
+    // Fire a preview notification
+    tellSW({ type: 'SHOW_NOW', tasks });
+    if (prefs.alarmTime) {
+      tellSW({ type: 'SCHEDULE_NOTIFICATION', tasks, alarmTime: prefs.alarmTime });
+    }
+  } else {
+    showToast('❌ Permissão negada. Ative nas configurações do navegador.');
+  }
+}
+
+function updateNotifUI() {
+  const btn = document.getElementById('notifBtn');
+  const lbl = document.getElementById('notifLabel');
+  if (prefs.notif) {
+    btn.classList.add('active');
+    lbl.textContent = 'Alertas ativos';
+  } else {
+    btn.classList.remove('active');
+    lbl.textContent = 'Ativar alertas';
+  }
+}
+
+function updateToggleUIs() {
+  const nt = document.getElementById('notif-toggle-el');
+  const bt = document.getElementById('banner-toggle-el');
+  if (nt) nt.className = 'toggle' + (prefs.notif ? ' on' : '');
+  if (bt) bt.className = 'toggle' + (prefs.banner ? ' on' : '');
+}
+
+function toggleBannerPref() {
+  prefs.banner = !prefs.banner;
+  savePrefs(); updateToggleUIs();
+  showToast(prefs.banner ? '✅ Banner ativado' : 'Banner desativado');
+}
+
+// ─────────────────────────────────────────
+// ALARM
+// ─────────────────────────────────────────
+function scheduleAlarm() {
+  const t = document.getElementById('alarm-time').value;
+  if (!t) { showToast('⚠️ Selecione um horário'); return; }
+
+  prefs.alarmTime = t;
+  savePrefs();
+
+  if (Notification.permission !== 'granted') {
+    Notification.requestPermission().then(p => {
+      if (p === 'granted') {
+        prefs.notif = true; savePrefs();
+        updateNotifUI(); updateToggleUIs();
+        finishAlarm(t);
+      } else {
+        showToast('❌ Permissão necessária');
+      }
+    });
+  } else {
+    if (!prefs.notif) { prefs.notif = true; savePrefs(); updateNotifUI(); updateToggleUIs(); }
+    finishAlarm(t);
+  }
+}
+
+function finishAlarm(t) {
+  updateAlarmUI();
+  tellSW({ type: 'SCHEDULE_NOTIFICATION', tasks, alarmTime: t });
+  showToast(`⏰ Lembrete diário agendado: ${t}`);
+
+  // Also schedule in-page (backup)
+  schedulePageAlarm(t);
+}
+
+let _pageAlarm = null;
+function schedulePageAlarm(t) {
+  clearTimeout(_pageAlarm);
+  const [h,m] = t.split(':').map(Number);
+  const now = new Date();
+  const tgt = new Date(); tgt.setHours(h,m,0,0);
+  if (tgt <= now) tgt.setDate(tgt.getDate()+1);
+  _pageAlarm = setTimeout(() => {
+    if (prefs.notif && Notification.permission === 'granted') {
+      tellSW({ type: 'SHOW_NOW', tasks });
+    }
+    schedulePageAlarm(t);
+  }, tgt - now);
+}
+
+function updateAlarmUI() {
+  const dot  = document.getElementById('alarm-dot');
+  const text = document.getElementById('alarm-status-text');
+  if (!dot || !text) return;
+  if (prefs.alarmTime && prefs.notif) {
+    dot.style.background = 'var(--green)';
+    text.textContent = `Lembrete ativo todo dia às ${prefs.alarmTime}`;
+  } else if (prefs.alarmTime) {
+    dot.style.background = 'var(--yellow)';
+    text.textContent = `Horário: ${prefs.alarmTime} (ative as notificações)`;
+  } else {
+    dot.style.background = 'var(--text-muted)';
+    text.textContent = 'Nenhum alarme agendado';
+  }
+}
+
+// ─────────────────────────────────────────
+// TASKS
+// ─────────────────────────────────────────
+function addTask() {
+  const title = document.getElementById('inp-title').value.trim();
+  const date  = document.getElementById('inp-date').value;
+  const sub   = document.getElementById('inp-sub').value;
+  const desc  = document.getElementById('inp-desc').value.trim();
+
+  if (!title) { showToast('⚠️ Digite o nome da atividade'); return; }
+  if (!date)  { showToast('⚠️ Selecione a data de entrega'); return; }
+
+  tasks.push({ id: Date.now(), title, date, sub, desc, done: false, created: new Date().toISOString() });
+  saveTasks();
+  closeSheet();
+  showToast('✅ Atividade adicionada!');
+
+  // Re-tell SW with updated tasks
+  if (prefs.alarmTime && prefs.notif) {
+    tellSW({ type: 'SCHEDULE_NOTIFICATION', tasks, alarmTime: prefs.alarmTime });
+  }
+
+  render();
+}
+
+function toggleDone(id) {
+  const t = tasks.find(t => t.id === id);
+  if (!t) return;
+  t.done = !t.done;
+  saveTasks(); render();
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  saveTasks(); render();
+  showToast('🗑️ Removida');
+}
+
+function clearDone() {
+  const n = tasks.filter(t => t.done).length;
+  if (!n) { showToast('Nenhuma atividade concluída'); return; }
+  if (!confirm(`Remover ${n} atividade(s) concluída(s)?`)) return;
+  tasks = tasks.filter(t => !t.done);
+  saveTasks(); render();
+  showToast(`🗑️ ${n} removida(s)`);
+}
+
+function clearAll() {
+  if (!confirm('Apagar TODAS as atividades? Isso não pode ser desfeito.')) return;
+  tasks = [];
+  saveTasks(); render();
+  showToast('🗑️ Todos os dados apagados');
+}
+
+// ─────────────────────────────────────────
+// DUE STATUS
+// ─────────────────────────────────────────
+function getDue(dateStr) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const due   = new Date(dateStr + 'T00:00:00');
+  const diff  = Math.round((due - today) / 864e5);
+  if (diff < 0)   return { cls:'dc-past',   label:'Atrasada', urgency:0 };
+  if (diff === 0) return { cls:'dc-urgent', label:'Hoje!',    urgency:2 };
+  if (diff === 1) return { cls:'dc-urgent', label:'Amanhã',   urgency:2 };
+  if (diff <= 3)  return { cls:'dc-soon',   label:`${diff} dias`, urgency:1 };
+  return { cls:'dc-ok', label: due.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}), urgency:0 };
+}
+
+// ─────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────
+function render() {
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  const pending = tasks.filter(t => !t.done);
+  const urgent  = pending.filter(t => getDue(t.date).urgency === 2);
+
+  document.getElementById('stat-u').textContent = urgent.length;
+  document.getElementById('stat-p').textContent = pending.length;
+  document.getElementById('stat-d').textContent = tasks.filter(t => t.done).length;
+
+  // Build filtered + sorted list
+  let list = [...tasks].sort((a,b) => a.date.localeCompare(b.date));
+
+  const tabLabels = {
+    all: 'Todas as atividades', pending: 'Pendentes', urgent: '⚡ Urgentes', done: 'Concluídas'
+  };
+
+  if (currentTab !== 'settings') {
+    if (currentTab === 'pending') list = list.filter(t => !t.done);
+    if (currentTab === 'done')    list = list.filter(t => t.done);
+    if (currentTab === 'urgent')  list = list.filter(t => !t.done && getDue(t.date).urgency === 2);
+
+    document.getElementById('list-label').textContent = tabLabels[currentTab] || 'Atividades';
+    document.getElementById('list-count').textContent = list.length;
+
+    const el = document.getElementById('task-list');
+    if (!list.length) {
+      const msgs = {
+        all:     'Nenhuma atividade ainda.\nToque no + para adicionar.',
+        pending: 'Nenhuma atividade pendente! 🎉',
+        done:    'Nenhuma atividade concluída.',
+        urgent:  'Nenhuma atividade urgente. Ótimo! ✨'
+      };
+      el.innerHTML = `<div class="empty"><div class="empty-icon">📚</div><p>${(msgs[currentTab]||'').replace('\n','<br>')}</p></div>`;
+      return;
+    }
+
+    el.innerHTML = list.map(t => {
+      const due = getDue(t.date);
+      const urgClass = !t.done && due.urgency===2 ? 'is-urgent' : (!t.done && due.urgency===1 ? 'is-soon' : '');
+      return `
+      <div class="task-card ${t.done?'is-done':''} ${urgClass}">
+        <div class="check-wrap ${t.done?'checked':''}" onclick="toggleDone(${t.id})"></div>
+        <div class="task-body">
+          <div class="task-top">
+            <span class="task-title">${esc(t.title)}</span>
+            <span class="subject-tag s-${t.sub}">${subjectNames[t.sub]}</span>
+          </div>
+          ${t.desc ? `<div class="task-desc">${esc(t.desc)}</div>` : ''}
+          <div class="task-footer">
+            <span class="due-chip ${t.done?'dc-past':due.cls}">📅 ${due.label}</span>
+            <button class="btn-del" onclick="deleteTask(${t.id})">✕</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ─────────────────────────────────────────
+// TABS
+// ─────────────────────────────────────────
+function setTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const tv = document.getElementById('task-view');
+  const sv = document.getElementById('settings-view');
+
+  if (tab === 'settings') {
+    tv.style.display = 'none';
+    sv.style.display = 'block';
+    updateAlarmUI(); updateToggleUIs();
+  } else {
+    tv.style.display = 'block';
+    sv.style.display = 'none';
+    render();
+  }
+}
+
+// ─────────────────────────────────────────
+// SHEET (bottom drawer)
+// ─────────────────────────────────────────
+function openSheet() {
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('sheet').classList.add('open');
+  setTimeout(() => document.getElementById('inp-title').focus(), 350);
+}
+function closeSheet() {
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('sheet').classList.remove('open');
+  document.getElementById('inp-title').value = '';
+  document.getElementById('inp-date').value  = '';
+  document.getElementById('inp-desc').value  = '';
+}
+
+// Close sheet on ESC
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+// ─────────────────────────────────────────
+// BANNER
+// ─────────────────────────────────────────
+function checkBanner() {
+  if (!prefs.banner) return;
+  const today = new Date().toDateString();
+  const last  = localStorage.getItem('apc_banner_date');
+  if (last === today) return;
+
+  const pending = tasks.filter(t => !t.done);
+  if (!pending.length) return;
+
+  localStorage.setItem('apc_banner_date', today);
+  setTimeout(() => {
+    const urgent = pending.filter(t => getDue(t.date).urgency === 2);
+    const banner = document.createElement('div');
+    banner.className = 'banner';
+    banner.innerHTML = `
+      <button class="banner-close" onclick="this.parentElement.remove()">✕</button>
+      <h4>📚 Atividades para Casa</h4>
+      <p>${pending.length} atividade(s) pendente(s)${urgent.length ? ` · <strong style="color:var(--red)">${urgent.length} urgente(s) hoje!</strong>` : ''}</p>
+    `;
+    document.body.appendChild(banner);
+    setTimeout(() => banner && banner.remove(), 7000);
+  }, 1000);
+}
+
+// ─────────────────────────────────────────
+// PERSIST
+// ─────────────────────────────────────────
+function saveTasks() { localStorage.setItem('apc_tasks', JSON.stringify(tasks)); }
+function savePrefs()  { localStorage.setItem('apc_prefs', JSON.stringify(prefs)); }
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────
+function showToast(msg) {
+  document.querySelectorAll('.toast').forEach(e=>e.remove());
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2800);
+}
+
+// ─────────────────────────────────────────
+// RESUME ALARM on page load
+// ─────────────────────────────────────────
+window.addEventListener('load', () => {
+  if (prefs.alarmTime && prefs.notif) {
+    schedulePageAlarm(prefs.alarmTime);
+  }
+});
+</script>
+</body>
+</html>
